@@ -1,0 +1,33 @@
+From b1ea2453e72e645833fc70f35bce316f22d11ba3 Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 19:15:59 +0000
+Subject: [PATCH] dumbos-setup: keep com.android.sdksandbox enabled to prevent
+ reboot bootloop
+
+---
+ prebuilt/bin/dumbos-setup | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/prebuilt/bin/dumbos-setup b/prebuilt/bin/dumbos-setup
+index 54c5b42..a8587a0 100755
+--- a/prebuilt/bin/dumbos-setup
++++ b/prebuilt/bin/dumbos-setup
+@@ -85,12 +85,13 @@ cmd device_config put adservices adservice_enabled false >/dev/null 2>&1
+ cmd device_config put adservices adservice_system_service_enabled false >/dev/null 2>&1
+ cmd device_config put ondevicepersonalization global_kill_switch true >/dev/null 2>&1
+ 
+-# 10. Disable heavy APEX background packages (AdServices, OnDevicePersonalization, HealthConnect, SdkSandbox)
++# 10. Disable heavy APEX background packages (AdServices, OnDevicePersonalization, HealthConnect)
++#     Keep com.android.sdksandbox enabled: Android 13 PackageManagerService requires it at boot.
++pm enable com.android.sdksandbox >/dev/null 2>&1 || true
+ for PKG in \
+     com.android.adservices.api \
+     com.android.federatedcompute.services \
+     com.android.ondevicepersonalization.services \
+-    com.android.sdksandbox \
+     com.android.healthconnect.controller \
+     com.android.health.connect.backuprestore
+ do
+-- 
+2.43.0
+
