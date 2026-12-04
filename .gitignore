@@ -1,0 +1,12 @@
+*.log
+*.img
+*.zip
+*.tar.gz
+*.pid
+*.rc
+__pycache__/
+*.pyc
+.DS_Store
+out/
+logs/
+release/

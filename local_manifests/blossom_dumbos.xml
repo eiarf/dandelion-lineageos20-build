@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <!--
+    DumbOS Android 13 (lineage-20.0, default.xml) Local Manifest
+    Target: Xiaomi Redmi 9A (dandelion / unified tree: blossom, MT6762G / MT6765)
+    Rule 12 Compliance: Strictly isolated to device/, kernel/, vendor/, hardware/mediatek,
+    and device-required FM app. Never overrides DumbOS-ROM core platform repos.
+  -->
+
+  <!-- Upstream Remotes -->
+  <remote name="astechpro20" fetch="https://github.com/AsTechpro20" />
+  <remote name="t25" fetch="https://github.com/TelegramAt25" />
+  <remote name="jonjeexe" fetch="https://github.com/jonjeexe" />
+  <remote name="25ji" fetch="https://github.com/25ji-Telegram-de" />
+  <remote name="los" fetch="https://github.com/LineageOS" />
+
+  <!-- Device Tree (Xiaomi Blossom unified: dandelion / Redmi 9A) -->
+  <project path="device/xiaomi/blossom" name="android_device_xiaomi_blossom" remote="astechpro20" revision="lineage-20" />
+
+  <!-- Kernel Source (Linux 4.19.325 for R-vendor ROMs: 4.19 BPF, built-in WMT/WLAN/BT/GPS/ACCDET, EEM/PTPOD + pstore) -->
+  <project path="kernel/xiaomi/blossom" name="niigo_kernel_xiaomi_blossom" remote="jonjeexe" revision="niigo_yoka" />
+
+  <!-- Prebuilt Kernel Staging & Proven DTBO Reference (no linkfile collision with kernel/xiaomi/blossom) -->
+  <project path="device/xiaomi/blossom-kernel" name="device_xiaomi_blossom-kernel" remote="t25" revision="lineage-20" />
+
+  <!-- Proprietary Vendor Blobs (R-vendor, alps-mp-r0.mp1.tc8sp3) -->
+  <project path="vendor/xiaomi/blossom" name="proprietary_vendor_xiaomi_blossom" remote="t25" revision="lineage-20" />
+
+  <!-- MediaTek Hardware Support & Vendor SEPolicy -->
+  <project path="hardware/mediatek" name="android_hardware_mediatek" remote="t25" revision="lineage-20_blossom" />
+  <project path="device/mediatek/sepolicy_vndr" name="android_device_mediatek_sepolicy_vndr" remote="los" revision="lineage-20" />
+
+  <!-- FM Radio (referenced by device/xiaomi/blossom/device.mk) -->
+  <project path="packages/apps/RevampedFMRadio" name="android_packages_apps_RevampedFMRadio" remote="25ji" revision="tomfoolery" />
+</manifest>
