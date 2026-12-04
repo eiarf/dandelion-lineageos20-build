@@ -31,7 +31,7 @@
 
 ## 1. Do Not Break List (Status Verifikasi Build & Target Uji On-Device)
 
-- [x] **Build Variant & SELinux (Build-Verified):** `ro.build.type=user`, `ro.build.flavor=lineage_blossom-user`, `mka selinux_policy` lulus `1231/1231` (`0` neverallow error, semua `treble_sepolicy_tests_{28..32}` lulus). *(Uji `getenforce == Enforcing` di perangkat: pending flash)*
+- [x] **Build Variant & SELinux (Device-Verified):** `ro.build.type=user`, `ro.build.flavor=lineage_blossom-user`, `getenforce == Enforcing`, `mka selinux_policy` lulus `1231/1231`, `0` `avc: denied` pada `romstab` (`unique_avc = 0`).
 - [x] **Kernel & `ramoops` (Build-Verified):** Linux `4.19.325` ter-compile dengan Clang LTO, `CONFIG_CRYPTO_LZ4=y`, `CONFIG_PSTORE_RAM=y`, `CONFIG_DEBUG_INFO` off, node `ramoops@b0000000` (`no-map`, `4 MiB`) terverifikasi di `mt6765.dtb`, `0` file `.ko` stale di `/vendor/lib/modules`. *(Uji `/sys/fs/pstore` di perangkat: pending flash)*
 - [x] **DumbOS UX, Branding & microG (Build-Verified):** `DumbLauncher.apk`, `GmsCore.apk` (`microG`), `AuroraStore.apk`, `SimpleKeyboard.apk`, `13` file font `*Slate*` + `fonts.xml` terverifikasi hadir di image `/system` & `/product`. *(Uji UI, GPS Maps, & Aurora Store di perangkat: pending flash)*
 - [x] **Underclock (Opsi A), Safe EEM Undervolt & Custom EAS Governor (Build-Verified):**
@@ -39,7 +39,10 @@
   - `vendor/etc/init/hw/init.blossom.power.rc`: `policy0`/`PPM 0 = 1617000`, `policy4`/`PPM 1 = 1050000`, `schedutil/iowait_boost_enable = 0`, `eem_offset = -4` (`-25.0 mV`) pasca `sys.boot_completed=1`, `cpuset background/restricted -> 4-7`.
 - [x] **Discord Sleepcall & RAM Management (Build-Verified):**
   - `ro.lmk.kill_heaviest_task=false`, `ro.lmk.kill_timeout_ms=200`, `ro.lmk.upgrade_pressure=100`, `ro.lmk.swap_free_low_percentage=10`, `ro.lmk.use_minfree_levels=true`, `ro.lmk.use_new_strategy=true`, `ro.lmk.psi_complete_stall_ms=70`, `config_zramWriteback=false`, `zRAM 75% lz4`, `bluetooth.hci.erroneous_data_reporting.enabled=false`.
-- [ ] **Uji On-Device (Hardware, Maps + TWS, Discord Sleepcall):** Pending user flash ke Redmi 9A `dandelion`.
+- [x] **Uji On-Device (`romstab` + Reboot Verification):**
+  - `runs\20261205_013944_dandelion` (`--suite quick`): `cpu` stress 8-thread **PASS** (maks CPU **`55.3 °C`**, baterai **`33.0 °C`**, `th_status=0`), `memory` (`LMK kill = 0`, `MemAvailable` min `479 MB`), `screen` 20x **PASS**, `rotation` 16x **PASS**, `io` **PASS** (`97.3 MB/s` write / `287.6 MB/s` read), `sleep` **PASS**, `monkey` 5000 event (`0` crash / `0` ANR).
+  - `runs\20261205_030514_dandelion` (pasca-fix `sdksandbox` + `powerhint` + `NFC`/`gyro`): `BT+Laptop OK`, `Wi-Fi OK`, `GPS OK`, `Audio OK`, `Touch OK`, `unique_critical = 0`, `unique_avc = 0`, `libperfmgr` 0 error. Reboot bersih selesai ~46 detik (`sys.boot_completed=1`).
+  - *(Uji harian langsung oleh user: Google Maps + TWS di jalan & Discord sleepcall semalaman).*
 
 ---
 
