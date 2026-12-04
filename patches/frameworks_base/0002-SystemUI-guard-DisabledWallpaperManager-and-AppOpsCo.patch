@@ -1,0 +1,79 @@
+From 12ca056fe232e2f1a6261ad7c0c67a4f53abb7aa Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 17:48:01 +0000
+Subject: [PATCH] SystemUI: guard DisabledWallpaperManager and
+ AppOpsControllerImpl NPE
+
+---
+ .../android/app/DisabledWallpaperManager.java | 28 +++++++++++++++++++
+ .../systemui/appops/AppOpsControllerImpl.java |  3 ++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/core/java/android/app/DisabledWallpaperManager.java b/core/java/android/app/DisabledWallpaperManager.java
+index fae68872..804b8f0d 100644
+--- a/core/java/android/app/DisabledWallpaperManager.java
++++ b/core/java/android/app/DisabledWallpaperManager.java
+@@ -20,6 +20,7 @@ import android.content.ComponentName;
+ import android.content.Intent;
+ import android.graphics.Bitmap;
+ import android.graphics.Rect;
++import android.graphics.RectF;
+ import android.graphics.drawable.Drawable;
+ import android.net.Uri;
+ import android.os.Bundle;
+@@ -30,6 +31,7 @@ import android.util.Log;
+ 
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.util.List;
+ 
+ /**
+  * A no-op implementation of {@link WallpaperManager}.
+@@ -363,4 +365,30 @@ final class DisabledWallpaperManager extends WallpaperManager {
+     public boolean wallpaperSupportsWcg(int which) {
+         return unsupportedBoolean();
+     }
++
++    @Override
++    public void addOnColorsChangedListener(@NonNull LocalWallpaperColorConsumer callback,
++            List<RectF> regions) throws IllegalArgumentException {
++        unsupported();
++    }
++
++    @Override
++    public void removeOnColorsChangedListener(@NonNull LocalWallpaperColorConsumer callback) {
++        unsupported();
++    }
++
++    @Override
++    public void setWallpaperDimAmount(float dimAmount) {
++        unsupported();
++    }
++
++    @Override
++    public float getWallpaperDimAmount() {
++        return 0f;
++    }
++
++    @Override
++    public boolean lockScreenWallpaperExists() {
++        return unsupportedBoolean();
++    }
+ }
+diff --git a/packages/SystemUI/src/com/android/systemui/appops/AppOpsControllerImpl.java b/packages/SystemUI/src/com/android/systemui/appops/AppOpsControllerImpl.java
+index 1876786b..8c3ed0b9 100644
+--- a/packages/SystemUI/src/com/android/systemui/appops/AppOpsControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/appops/AppOpsControllerImpl.java
+@@ -183,6 +183,9 @@ public class AppOpsControllerImpl extends BroadcastReceiver implements AppOpsCon
+ 
+     private void fetchCurrentActiveOps() {
+         List<AppOpsManager.PackageOps> packageOps = mAppOps.getPackagesForOps(OPS);
++        if (packageOps == null) {
++            return;
++        }
+         for (AppOpsManager.PackageOps op : packageOps) {
+             for (AppOpsManager.OpEntry entry : op.getOps()) {
+                 for (Map.Entry<String, AppOpsManager.AttributedOpEntry> attributedOpEntry :
+-- 
+2.43.0
+

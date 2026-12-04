@@ -1,6 +1,6 @@
 # CHECKPOINT — dandelion / blossom (DumbOS Android 13 / lineage-20.0 `-user` SELinux Enforcing)
 
-- **Tanggal/Waktu:** 2026-12-05 00:30 WIB (Fase 5 — Build `-user` SELinux Enforcing Selesai, Terverifikasi & Siap Flash)
+- **Tanggal/Waktu:** 2026-12-05 01:26 WIB (Fase 5 — Rebuild `-user` SELinux Enforcing + Patch `DisabledWallpaperManager`/`AppOpsControllerImpl` Selesai & Siap Flash)
 - **Status Fase:** Fase 5 (Full Build `-user` Enforcing + Audit Post-Build + Download Lokal + Push GitHub Selesai; menunggu user flash & uji on-device)
 - **GitHub Target:** `https://github.com/eiarf/dandelion-lineageos20-build` branch **`dumbos`**
 - **Build Server:** `waffle.serverhive.in` (`192` vCPU, `755 GiB` RAM, `/serverhive5/eiarf/dumbos-13`, mematuhi batas plan 2 source bersama `/serverhive5/eiarf/rising17`)
@@ -11,13 +11,13 @@
   - `frameworks/base` (`DumbOS-ROM/android_frameworks_base@lineage-20.0`)
 - **Build Variant & SELinux:** **`lineage_blossom-user`** (`ro.build.type=user`, **SELinux Enforcing**, `SELINUX_IGNORE_NEVERALLOWS` dihapus, `mka selinux_policy` lulus `1231/1231` dengan `0` neverallow violations, testkey-signed)
 - **Kernel Source:** `jonjeexe/niigo_kernel_xiaomi_blossom` branch `niigo_yoka` (Linux `4.19.325`, R-vendor 4.19 eBPF, built-in `WMT`/`WLAN`/`BT`/`GPS`/`FM`/`FPSGO`/`MT6357_ACCDET`, `CONFIG_MTK_PTPOD=y` / `eem_v2`, `CONFIG_PSTORE_RAM=y`, `CONFIG_CRYPTO_LZ4=y`, LTO Clang `clang-r450784d`)
-- **Build Artifact Terakhir (`2026-12-04 17:20 UTC` / `2026-12-05 00:20 WIB`):**
-  - `DumbOS-20.0-20261204-UNOFFICIAL-blossom.zip` — `879,361,965` bytes (`838.6 MiB`)
-    - SHA-256: `b9a292dfbbbdc4e9c466bc3ce9970460f0429caf92711516a605d2cb5fa472a1`
+- **Build Artifact Terakhir (`2026-12-04 18:25 UTC` / `2026-12-05 01:25 WIB`):**
+  - `DumbOS-20.0-20261204-UNOFFICIAL-blossom.zip`
+    - SHA-256: `86ba276f42ac9a918c56c2e6dffa4010b3e62b67e7f4b084dafe895de7ab1611`
   - `boot.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
     - SHA-256: `fe1f834a150181b1b68dbcdbed6a94b1ef94184331c3f1ebf7a17546d3767cda`
   - `recovery.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
-    - SHA-256: `0e6a18ca8825060572e62139b69b6098696186656a591fdf951867838e75548d9e`
+    - SHA-256: `eecd7fd6bc93b1bfd37feb66eb62ebe1f7551e97f330c8c4a6208b92944764a`
   - `dtbo.img` — `8,388,608` bytes (`8.0 MiB` / `100%` of partition budget)
     - SHA-256: `4fad198560e9d4c800de3446f0ae112248e14bdff2b34ad63f9db83589dc2877`
 - **Batas Partisi Fisik (`device/xiaomi/blossom/BoardConfig.mk`) — Hasil Build:**
@@ -51,6 +51,7 @@
 4. **Toolchain & `vdso32/Makefile` (`CROSS_COMPILE_COMPAT`):** `scripts/build_kernel.sh` diarahkan ke `clang-r450784d`, `aarch64-linux-android-4.9`, dan `arm-linux-androideabi-4.9` serta memperbaiki SIGPIPE `set -o pipefail` saat verifikasi `strings ... | grep -x "ramoops"`.
 5. **Modul `.ko` Stale & `BlissSystemUI`:** Dihapus dari `init.*.rc` dan `device.mk` (kernel 4.19.325 memakai driver built-in `=y`).
 6. **Multi-line folded `Subject:` pada patch upstream:** `scripts/apply_patches.sh` diupgrade memakai `git mailinfo`.
+7. **Fix Boot Black Screen (`SystemUI` crash-loop pasca-flash pertama):** Dari `/data/system/dropbox/` & `/sys/fs/pstore/pmsg-ramoops-0`, ditemukan `SystemUI` crash 6x (`DisabledWallpaperManager` lupa meng-override `lockScreenWallpaperExists()` saat `config_enableWallpaperService=false`, dan `AppOpsControllerImpl.fetchCurrentActiveOps()` NPE saat `packageOps == null`). Diperbaiki di `patches/frameworks_base/0002-SystemUI-guard-DisabledWallpaperManager-and-AppOpsCo.patch`.
 
 ---
 
@@ -58,6 +59,7 @@
 
 ### A. Platform Patches (`patches/` — di-apply via `scripts/apply_patches.sh`)
 - `patches/frameworks_base/0001-fonts-use-DumbOS-fonts.xml-OnePlus-Slate.patch` — Pasang `fonts.xml` OnePlus Slate DumbOS.
+- `patches/frameworks_base/0002-SystemUI-guard-DisabledWallpaperManager-and-AppOpsCo.patch` — Fix NPE `DisabledWallpaperManager` (`lockScreenWallpaperExists`, `getWallpaperDimAmount`, `setWallpaperDimAmount`, `add/removeOnColorsChangedListener`) saat `config_enableWallpaperService=false` + null-check `AppOpsControllerImpl.fetchCurrentActiveOps()` untuk mencegah `SystemUI` crash-loop / layar hitam saat boot.
 - **Curated Hardware Patches dari `device/xiaomi/blossom/patches/`** (*skip* `Blissify`, `PixelPropsUtils`, dan `0002-DNM-SystemUI-tweak-default-lock-screen-clock-size`):
   - `bionic`: `0001-Let-executables-not-rely-on-sentinels-in-preinit_arr.patch`
   - `frameworks/av`: `0001..0003` (MTK OMX/extractor/libstagefright)
