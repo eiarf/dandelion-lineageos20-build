@@ -1,6 +1,6 @@
 # CHECKPOINT — dandelion / blossom (DumbOS Android 13 / lineage-20.0 `-user` SELinux Enforcing)
 
-- **Tanggal/Waktu:** 2026-12-05 02:30 WIB (Fase 5 — Rebuild `-user` SELinux Enforcing + Fix P0/P1 Hasil `romstab --suite quick` Selesai)
+- **Tanggal/Waktu:** 2026-12-05 02:54 WIB (Fase 5 — Rebuild `-user` SELinux Enforcing + Fix `powerhint.json` `TASchedtuneBoost` Selesai)
 - **Status Fase:** Fase 5 (Full Build `-user` Enforcing + Audit Post-Build + Download Lokal + Push GitHub Selesai; menunggu user flash & uji on-device)
 - **GitHub Target:** `https://github.com/eiarf/dandelion-lineageos20-build` branch **`dumbos`**
 - **Build Server:** `waffle.serverhive.in` (`192` vCPU, `755 GiB` RAM, `/serverhive5/eiarf/dumbos-13`, mematuhi batas plan 2 source bersama `/serverhive5/eiarf/rising17`)
@@ -11,9 +11,9 @@
   - `frameworks/base` (`DumbOS-ROM/android_frameworks_base@lineage-20.0`)
 - **Build Variant & SELinux:** **`lineage_blossom-user`** (`ro.build.type=user`, **SELinux Enforcing**, `SELINUX_IGNORE_NEVERALLOWS` dihapus, `mka selinux_policy` lulus `1231/1231` dengan `0` neverallow violations, testkey-signed)
 - **Kernel Source:** `jonjeexe/niigo_kernel_xiaomi_blossom` branch `niigo_yoka` (Linux `4.19.325`, R-vendor 4.19 eBPF, built-in `WMT`/`WLAN`/`BT`/`GPS`/`FM`/`FPSGO`/`MT6357_ACCDET`, `CONFIG_MTK_PTPOD=y` / `eem_v2`, `CONFIG_PSTORE_RAM=y`, `CONFIG_CRYPTO_LZ4=y`, LTO Clang `clang-r450784d`)
-- **Build Artifact Terakhir (`2026-12-04 19:29 UTC` / `2026-12-05 02:29 WIB`):**
+- **Build Artifact Terakhir (`2026-12-04 19:53 UTC` / `2026-12-05 02:53 WIB`):**
   - `DumbOS-20.0-20261204-UNOFFICIAL-blossom.zip`
-    - SHA-256: `4dc86babd103cf1291be32bf42cb1f2a49d929a5fa24f3f8be630be5b92e1d14`
+    - SHA-256: `e1fee233e54b9396ae89dbd87e594519e6344f616c875949dd73f7ca9a36b1ab`
   - `boot.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
     - SHA-256: `fe1f834a150181b1b68dbcdbed6a94b1ef94184331c3f1ebf7a17546d3767cda`
   - `recovery.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
@@ -54,7 +54,7 @@
 7. **Fix Boot Black Screen (`SystemUI` crash-loop pasca-flash pertama):** Dari `/data/system/dropbox/` & `/sys/fs/pstore/pmsg-ramoops-0`, ditemukan `SystemUI` crash 6x (`DisabledWallpaperManager` lupa meng-override `lockScreenWallpaperExists()` saat `config_enableWallpaperService=false`, dan `AppOpsControllerImpl.fetchCurrentActiveOps()` NPE saat `packageOps == null`). Diperbaiki di `patches/frameworks_base/0002-SystemUI-guard-DisabledWallpaperManager-and-AppOpsCo.patch`.
 8. **Fix P0/P1 `romstab --suite quick` (`runs\20261205_013944_dandelion`):**
    - `dumbos-setup` men-disable `com.android.sdksandbox` -> `system_server` bootloop saat reboot berikutnya (fixed via `patches/vendor_dumbos/0001-...`).
-   - Sensor `gyroscope`, `compass`, & paket/XML `NFC` dihapus untuk `dandelion`, `DRAMOppMin` dihapus, `INTERACTION` boost `10 -> 15`, & `dontaudit isolated_app content_capture_service` ditambahkan (fixed via `patches/device_xiaomi_blossom/0004-...`).
+   - Sensor `gyroscope`, `compass`, & paket/XML `NFC` dihapus untuk `dandelion`, `DRAMOppMin` dihapus, `INTERACTION` boost dijaga di `10` (nilai `15` ditolak `libperfmgr` karena tidak ada di `Values`), & `dontaudit isolated_app content_capture_service` ditambahkan (fixed via `patches/device_xiaomi_blossom/0004-...`).
    - Catatan `Audio FAIL` di `romstab`: false-negative `head -n 80` di `t_hardware.py` (`pcm_frames_pumped: 222208`, `audioserver_alive: true`, audio keluar normal).
 
 ---
@@ -81,7 +81,7 @@
 - `0001-blossom-clean-user-Enforcing-sepolicy-add-proc_eem-p.patch` — Hapus `SELINUX_IGNORE_NEVERALLOWS`, bersihkan neverallow `-user`, perbaiki `vendor_fingerprint_data_file` Treble, tambah `proc_eem` + izin `vendor_init`, nonaktifkan `vendorsetup.sh` auto-patch, hapus `.ko` stale & `BlissSystemUI`.
 - `0002-blossom-tune-zRAM-75-LZ4-sleepcall-safe-LMK-App-Free.patch` — Blur OFF, zRAM 75% LZ4, `config_zramWriteback=false`, LMK sleepcall-safe (`kill_heaviest_task=false`, `swap_free_low_percentage=10`, `upgrade_pressure=100`), App Freezer ON, `bluetooth.hci.erroneous_data_reporting.enabled=false`.
 - `0003-blossom-apply-Opsi-A-underclock-1617-1050-MHz-tamed-.patch` — Underclock Opsi A (`1617/1050 MHz`) di `powerhint.json` + `init.blossom.power.rc`, jinakkan boost `LAUNCH`/`INTERACTION`, `schedutil` eco tunables & EEM UV `-4` (`-25.0 mV`) pasca-boot, disable `systracker`, `cpuset background/restricted -> 4-7`.
-- `0004-blossom-drop-dandelion-absent-gyro-compass-NFC-and-b.patch` — Hapus deklarasi `gyroscope`, `compass`, & paket/XML `NFC` yang tidak ada di Redmi 9A `dandelion`, hapus `DRAMOppMin` (`/proc/perfmgr/boost_ctrl/dram_ctrl/ddr`) yang error `fd: -1`, naikkan `INTERACTION TASchedtuneBoost` `10 -> 15`, dan tambah `dontaudit isolated_app content_capture_service:service_manager find`.
+- `0004-blossom-drop-dandelion-absent-gyro-compass-NFC-and-b.patch` — Hapus deklarasi `gyroscope`, `compass`, & paket/XML `NFC` yang tidak ada di Redmi 9A `dandelion`, hapus `DRAMOppMin` (`/proc/perfmgr/boost_ctrl/dram_ctrl/ddr`) yang error `fd: -1`, pertahankan `INTERACTION TASchedtuneBoost = 10` (valid di `Values: ["40", "10"]`), dan tambah `dontaudit isolated_app content_capture_service:service_manager find`.
 
 ### D. Vendor DumbOS Patches (`patches/vendor_dumbos/`)
 - `0001-dumbos-setup-keep-com.android.sdksandbox-enabled-to-.patch` — Hapus `com.android.sdksandbox` dari daftar `pm disable-user` di `dumbos-setup` + paksa `pm enable com.android.sdksandbox` untuk mencegah `system_server` crash-loop 36x (`There should exactly one sdk sandbox package; found 0`) saat reboot berikutnya.
