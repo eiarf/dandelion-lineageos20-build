@@ -1,0 +1,113 @@
+From b753b3a4f69ee0b3c93b14f19ede6cad9f6bd385 Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 14:35:32 +0000
+Subject: [PATCH 2/3] blossom: tune zRAM 75% LZ4, sleepcall-safe LMK, App
+ Freezer, BT HCI & disable blur
+
+---
+ lineage_blossom.mk                                   |  4 ++--
+ remove_packages/Android.mk                           |  5 ++++-
+ rootdir/etc/fstab.mt6762                             |  2 +-
+ rootdir/etc/fstab.mt6765                             |  2 +-
+ .../res/values/config.xml                            |  2 +-
+ vendor.prop                                          | 12 ++++++++----
+ 6 files changed, 17 insertions(+), 10 deletions(-)
+
+diff --git a/lineage_blossom.mk b/lineage_blossom.mk
+index 829881e..30c007e 100644
+--- a/lineage_blossom.mk
++++ b/lineage_blossom.mk
+@@ -16,8 +16,8 @@ $(call inherit-product, device/xiaomi/blossom/device.mk)
+ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+ 
+ scr_resolution := 720
+-TARGET_SUPPORTS_BLUR := true
+-TARGET_ENABLE_BLUR := true
++TARGET_SUPPORTS_BLUR := false
++TARGET_ENABLE_BLUR := false
+ 
+ PRODUCT_NAME := lineage_blossom
+ PRODUCT_DEVICE := blossom
+diff --git a/remove_packages/Android.mk b/remove_packages/Android.mk
+index cb4c557..a087865 100644
+--- a/remove_packages/Android.mk
++++ b/remove_packages/Android.mk
+@@ -11,7 +11,10 @@ LOCAL_OVERRIDES_PACKAGES := \
+     Gmail2 \
+     Maps \
+     PrebuiltGmail \
+-    YouTube
++    YouTube \
++    BasicDreams \
++    LiveWallpapersPicker \
++    PhotoTable
+ LOCAL_UNINSTALLABLE_MODULE := true
+ LOCAL_CERTIFICATE := PRESIGNED
+ LOCAL_SRC_FILES := /dev/null
+diff --git a/rootdir/etc/fstab.mt6762 b/rootdir/etc/fstab.mt6762
+index e4cebc4..dbbcd30 100644
+--- a/rootdir/etc/fstab.mt6762
++++ b/rootdir/etc/fstab.mt6762
+@@ -54,4 +54,4 @@ product                                              /product              ext4
+ 
+ /devices/platform/externdevice*                      auto                  auto            defaults                                                                                                                                    voldmanaged=sdcard1:auto,encryptable=userdata
+ /devices/platform/mt_usb*                            auto                  vfat            defaults                                                                                                                                    voldmanaged=usbotg:auto
+-/dev/block/zram0                                     none                  swap            defaults                                                                                                                                    zramsize=50%,zram_backingdev_size=512M,max_comp_streams=8
++/dev/block/zram0                                     none                  swap            defaults                                                                                                                                    zramsize=75%,max_comp_streams=8
+diff --git a/rootdir/etc/fstab.mt6765 b/rootdir/etc/fstab.mt6765
+index e4cebc4..dbbcd30 100644
+--- a/rootdir/etc/fstab.mt6765
++++ b/rootdir/etc/fstab.mt6765
+@@ -54,4 +54,4 @@ product                                              /product              ext4
+ 
+ /devices/platform/externdevice*                      auto                  auto            defaults                                                                                                                                    voldmanaged=sdcard1:auto,encryptable=userdata
+ /devices/platform/mt_usb*                            auto                  vfat            defaults                                                                                                                                    voldmanaged=usbotg:auto
+-/dev/block/zram0                                     none                  swap            defaults                                                                                                                                    zramsize=50%,zram_backingdev_size=512M,max_comp_streams=8
++/dev/block/zram0                                     none                  swap            defaults                                                                                                                                    zramsize=75%,max_comp_streams=8
+diff --git a/rro_overlays/FrameworksResOverlayBlossom/res/values/config.xml b/rro_overlays/FrameworksResOverlayBlossom/res/values/config.xml
+index 1dfb719..a87f7e1 100644
+--- a/rro_overlays/FrameworksResOverlayBlossom/res/values/config.xml
++++ b/rro_overlays/FrameworksResOverlayBlossom/res/values/config.xml
+@@ -483,7 +483,7 @@
+     <bool name="config_pinnerHomeApp">true</bool>
+ 
+     <!-- Enable Zram writeback feature to allow unused pages in zram be written to flash. -->
+-    <bool name="config_zramWriteback">true</bool>
++    <bool name="config_zramWriteback">false</bool>
+ 
+     <!-- Boolean indicating whether the HWC setColorTransform function can be performed efficiently
+          in hardware. -->
+diff --git a/vendor.prop b/vendor.prop
+index 32286fb..dc71984 100644
+--- a/vendor.prop
++++ b/vendor.prop
+@@ -112,14 +112,14 @@ persist.vendor.volte_support=1
+ ro.hardware.kmsetkey=beanpod
+ 
+ # LMK
+-ro.lmk.kill_heaviest_task=true
+-ro.lmk.kill_timeout_ms=100
++ro.lmk.kill_heaviest_task=false
++ro.lmk.kill_timeout_ms=200
+ ro.lmk.log_stats=false
+-ro.lmk.upgrade_pressure=60
++ro.lmk.upgrade_pressure=100
+ ro.lmk.use_minfree_levels=true
+ ro.lmk.use_new_strategy=true
+ ro.lmk.psi_complete_stall_ms=70
+-ro.lmk.swap_free_low_percentage=20
++ro.lmk.swap_free_low_percentage=10
+ 
+ # Logd
+ ro.logd.kernel=false
+@@ -252,3 +252,7 @@ ro.zram.periodic_wb_delay_hours=2
+ 
+ # Zygote
+ zygote.critical_window.minute=10
++
++# DumbOS dandelion tweaks: Cached App Freezer (0% CPU background) & MTK BT TWS stability
++persist.device_config.activity_manager_native_boot.use_freezer=true
++bluetooth.hci.erroneous_data_reporting.enabled=false
+-- 
+2.43.0
+

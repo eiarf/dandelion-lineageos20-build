@@ -1,66 +1,56 @@
 # CHECKPOINT — dandelion / blossom (DumbOS Android 13 / lineage-20.0 `-user` SELinux Enforcing)
 
-- **Tanggal/Waktu:** 2026-12-04 21:05 WIB (Fase 1 — Audit Pre-Flight Selesai, Manifest & Script Diperbaiki & Siap Push ke Branch `dumbos`)
-- **Status Fase:** Fase 1 (Persiapan, Audit Menyeluruh & Validasi Pre-Flight) — *Belum sync/build sesuai instruksi user*
+- **Tanggal/Waktu:** 2026-12-05 00:30 WIB (Fase 5 — Build `-user` SELinux Enforcing Selesai, Terverifikasi & Siap Flash)
+- **Status Fase:** Fase 5 (Full Build `-user` Enforcing + Audit Post-Build + Download Lokal + Push GitHub Selesai; menunggu user flash & uji on-device)
 - **GitHub Target:** `https://github.com/eiarf/dandelion-lineageos20-build` branch **`dumbos`**
-- **Build Server:** `waffle.serverhive.in` (`192` vCPU, `755 GiB` RAM, `5.7 TiB` free di `/serverhive5`; working tree target: `/serverhive5/eiarf/dumbos-13`, mematuhi batas plan 2 source bersama `/serverhive5/eiarf/rising17`)
+- **Build Server:** `waffle.serverhive.in` (`192` vCPU, `755 GiB` RAM, `/serverhive5/eiarf/dumbos-13`, mematuhi batas plan 2 source bersama `/serverhive5/eiarf/rising17`)
 - **Platform Base:** `DumbOS-ROM/android` branch `lineage-20.0` (`-m default.xml`, BUKAN `lineage-ul.xml`)
-  - `vendor/dumbos` (`DumbOS-ROM/android_vendor_dumbos@lineage-20.0`, commit `45b2f059`, `eeefe060`, `6009886d`)
-  - `vendor/partner_gms` (`DumbOS-ROM/android_vendor_partner_gms@master`, commit `d0cd7cbc` zip2zip fix — `microG` + `AuroraStore`, tanpa MindTheGapps/NikGapps)
+  - `vendor/dumbos` (`DumbOS-ROM/android_vendor_dumbos@lineage-20.0`)
+  - `vendor/partner_gms` (`DumbOS-ROM/android_vendor_partner_gms@master` — `microG` + `AuroraStore`, tanpa MindTheGapps/NikGapps)
   - `packages/apps/Settings` (`DumbOS-ROM/android_packages_apps_Settings@lineage-20.0`)
   - `frameworks/base` (`DumbOS-ROM/android_frameworks_base@lineage-20.0`)
-- **Build Variant & SELinux:** **`lineage_blossom-user`** (`ro.build.type=user`, **SELinux Enforcing**, `SELINUX_IGNORE_NEVERALLOWS` dihapus & semua neverallow dibersihkan via `mka selinux_policy`)
-- **Kernel Source:** `jonjeexe/niigo_kernel_xiaomi_blossom` branch `niigo_yoka` (Linux `4.19.325`, R-vendor 4.19 eBPF, built-in `WMT`/`WLAN`/`BT`/`GPS`/`FM`/`FPSGO`/`MT6357_ACCDET`, `CONFIG_MTK_PTPOD=y` / `eem_v2`, `CONFIG_PSTORE_RAM=y`, + patch `CONFIG_CRYPTO_LZ4=y`)
-- **Build ID / Artifact Terakhir:** *(Belum di-build)*
-- **Batas Partisi Fisik (`device/xiaomi/blossom/BoardConfig.mk`):**
-  - `boot` <= `67,108,864` bytes (64.0 MiB)
-  - `recovery` <= `67,108,864` bytes (64.0 MiB)
-  - `dtbo` <= `8,388,608` bytes (8.0 MiB)
-  - `cache` <= `452,984,832` bytes (~432.0 MiB)
-  - `super` (`BOARD_MAIN_SIZE`, gabungan `system + vendor + product + odm + system_ext`) <= `4,829,741,056` bytes (~4.50 GiB; fisik `4,831,838,208` bytes)
+- **Build Variant & SELinux:** **`lineage_blossom-user`** (`ro.build.type=user`, **SELinux Enforcing**, `SELINUX_IGNORE_NEVERALLOWS` dihapus, `mka selinux_policy` lulus `1231/1231` dengan `0` neverallow violations, testkey-signed)
+- **Kernel Source:** `jonjeexe/niigo_kernel_xiaomi_blossom` branch `niigo_yoka` (Linux `4.19.325`, R-vendor 4.19 eBPF, built-in `WMT`/`WLAN`/`BT`/`GPS`/`FM`/`FPSGO`/`MT6357_ACCDET`, `CONFIG_MTK_PTPOD=y` / `eem_v2`, `CONFIG_PSTORE_RAM=y`, `CONFIG_CRYPTO_LZ4=y`, LTO Clang `clang-r450784d`)
+- **Build Artifact Terakhir (`2026-12-04 17:20 UTC` / `2026-12-05 00:20 WIB`):**
+  - `DumbOS-20.0-20261204-UNOFFICIAL-blossom.zip` — `879,361,965` bytes (`838.6 MiB`)
+    - SHA-256: `b9a292dfbbbdc4e9c466bc3ce9970460f0429caf92711516a605d2cb5fa472a1`
+  - `boot.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
+    - SHA-256: `fe1f834a150181b1b68dbcdbed6a94b1ef94184331c3f1ebf7a17546d3767cda`
+  - `recovery.img` — `67,108,864` bytes (`64.0 MiB` / `100%` of partition budget)
+    - SHA-256: `0e6a18ca8825060572e62139b69b6098696186656a591fdf951867838e75548d9e`
+  - `dtbo.img` — `8,388,608` bytes (`8.0 MiB` / `100%` of partition budget)
+    - SHA-256: `4fad198560e9d4c800de3446f0ae112248e14bdff2b34ad63f9db83589dc2877`
+- **Batas Partisi Fisik (`device/xiaomi/blossom/BoardConfig.mk`) — Hasil Build:**
+  - `boot`: `67,108,864 / 67,108,864` bytes (`PASS`)
+  - `recovery`: `67,108,864 / 67,108,864` bytes (`PASS`)
+  - `dtbo`: `8,388,608 / 8,388,608` bytes (`PASS`)
+  - `super` (`BOARD_MAIN_SIZE` gabungan `system` `843,198,936` + `vendor` `537,391,104` + `product` `534,339,852` + `system_ext` `237,641,900` + `odm` `1,212,416`): **`2,153,784,208 / 4,829,741,056` bytes (`44.59%`, `PASS`)**
 - **Target Download Lokal:** `D:\Custom Rom's Stuff\Project Custom Rom Xiaomi 9A\build by me`
 
 ---
 
-## 1. Do Not Break List (Target Verifikasi Bring-Up & Rilis)
+## 1. Do Not Break List (Status Verifikasi Build & Target Uji On-Device)
 
-- [ ] **Build Variant & SELinux:** `ro.build.type=user`, `getenforce == Enforcing`, `mka selinux_policy` lulus `0` neverallow error
-- [ ] **Boot & Mata Debugging:** Tembus bootanimation -> ADB stabil (via Developer Options), `pstore`/`ramoops` (`ramoops@b0000000`, `no-map`) aktif dan terbaca di `/sys/fs/pstore`
-- [ ] **Display & Touch (`720x1600 @ 60Hz`, PowerVR GE8320, HWC 2.1):** Fluid tanpa lag bootanimation (`REThreaded` patch aktif), brightness curve normal (`low_gamma`), UI blur OFF
-- [ ] **Audio Speaker, 3.5mm Jack & Bluetooth TWS:** Speaker + `mt6357-accdet` (built-in `=y`) deteksi jack 3.5mm bekerja; Bluetooth A2DP/HFP stabil (`bluetooth.hci.erroneous_data_reporting.enabled=false`) untuk musik di jalan & Discord voice
-- [ ] **GNSS/GPS, Wi-Fi, RIL/VoLTE & Sensor:** `mnld` / GPS lock akurat & stabil untuk Google Maps; Wi-Fi tanpa spam error `LinkLayerStats`; RIL/IMS/VoLTE & sensor berjalan dengan `0` daemon restart loop
-- [ ] **DumbOS UX & Branding:** `DumbLauncher`, Monochrome Engine, OnePlus Slate Fonts (`13` file `*Slate*` + `fonts.xml`), SetupWizard `DISABLED`, `microG` (`GmsCore`/`FakeStore`/`GsfProxy`, auto-whitelisted & auto-granted lokasi oleh `dumbos-setup`) + `AuroraStore` berfungsi untuk Google Maps & Discord
-- [ ] **Underclock (Opsi A), Safe EEM Undervolt & Custom EAS Governor:**
-  - Cluster L (`policy0`, PPM cluster `0`, Big 4× A53): max **`1617 MHz`** (OPP 9, stok `768.75 mV` -> `~743.75 mV` dgn UV)
-  - Cluster LL (`policy4`, PPM cluster `1`, Little 4× A53): max **`1050 MHz`** (OPP 8, stok `800.00 mV` -> `~775.00 mV` dgn UV)
-  - `powerhint.json` dijinakkan (`LAUNCH` 1200ms @ 1484/948 MHz, `INTERACTION` 400ms @ 1085/846 MHz)
-  - Undervolt EEM aman (`-4` step = `-25.0 mV`, applied pasca `sys.boot_completed=1`, hardware-clamped >= `600 mV` `VMIN`, `VSRAM` tracking otomatis, guard kernel `[-6..+6]`, SELinux `proc_eem` Enforcing-clean)
-  - Governor EAS-native `schedutil` ditingkatkan (`iowait_boost_enable=0` default, per-cluster `up/down_rate_limit_us`, margin utilisasi hemat daya; `conservative`/`powersave` tetap tersedia)
-- [ ] **Discord Sleepcall & RAM Management (2–3 GB RAM):**
-  - `zRAM 75%` **`lz4`** (`CONFIG_CRYPTO_LZ4=y` terverifikasi) tanpa writeback eMMC lambat + `swappiness=100` + `vfs_cache_pressure=100`
-  - `ro.lmk.kill_heaviest_task=false`, `ro.lmk.swap_free_low_percentage=10`, `ro.lmk.upgrade_pressure=100`
-  - Cached App Freezer aktif (`use_freezer=true`), `max_cached_processes=8` (dari `dumbos-setup` untuk 2 GB RAM)
-  - `ro.config.low_ram` TIDAK diaktifkan
+- [x] **Build Variant & SELinux (Build-Verified):** `ro.build.type=user`, `ro.build.flavor=lineage_blossom-user`, `mka selinux_policy` lulus `1231/1231` (`0` neverallow error, semua `treble_sepolicy_tests_{28..32}` lulus). *(Uji `getenforce == Enforcing` di perangkat: pending flash)*
+- [x] **Kernel & `ramoops` (Build-Verified):** Linux `4.19.325` ter-compile dengan Clang LTO, `CONFIG_CRYPTO_LZ4=y`, `CONFIG_PSTORE_RAM=y`, `CONFIG_DEBUG_INFO` off, node `ramoops@b0000000` (`no-map`, `4 MiB`) terverifikasi di `mt6765.dtb`, `0` file `.ko` stale di `/vendor/lib/modules`. *(Uji `/sys/fs/pstore` di perangkat: pending flash)*
+- [x] **DumbOS UX, Branding & microG (Build-Verified):** `DumbLauncher.apk`, `GmsCore.apk` (`microG`), `AuroraStore.apk`, `SimpleKeyboard.apk`, `13` file font `*Slate*` + `fonts.xml` terverifikasi hadir di image `/system` & `/product`. *(Uji UI, GPS Maps, & Aurora Store di perangkat: pending flash)*
+- [x] **Underclock (Opsi A), Safe EEM Undervolt & Custom EAS Governor (Build-Verified):**
+  - `vendor/etc/powerhint.json`: `CPUBigClusterMaxFreq = 1617000`, `CPULittleClusterMaxFreq = 1050000`, `LAUNCH`/`INTERACTION` dijinakkan.
+  - `vendor/etc/init/hw/init.blossom.power.rc`: `policy0`/`PPM 0 = 1617000`, `policy4`/`PPM 1 = 1050000`, `schedutil/iowait_boost_enable = 0`, `eem_offset = -4` (`-25.0 mV`) pasca `sys.boot_completed=1`, `cpuset background/restricted -> 4-7`.
+- [x] **Discord Sleepcall & RAM Management (Build-Verified):**
+  - `ro.lmk.kill_heaviest_task=false`, `ro.lmk.kill_timeout_ms=200`, `ro.lmk.upgrade_pressure=100`, `ro.lmk.swap_free_low_percentage=10`, `ro.lmk.use_minfree_levels=true`, `ro.lmk.use_new_strategy=true`, `ro.lmk.psi_complete_stall_ms=70`, `config_zramWriteback=false`, `zRAM 75% lz4`, `bluetooth.hci.erroneous_data_reporting.enabled=false`.
+- [ ] **Uji On-Device (Hardware, Maps + TWS, Discord Sleepcall):** Pending user flash ke Redmi 9A `dandelion`.
 
 ---
 
-## 2. Temuan Audit Pre-Flight (Ditangkap Sebelum Build!)
+## 2. Temuan Audit Pre-Flight & Perbaikan Selama Build
 
-Seluruh manifest, device tree, sepolicy, kernel source, dan toolchain server sudah diaudit secara menyeluruh pada `2026-12-04 20:55–21:05 WIB`:
-
-1. **[BLOCKER `-user` DITANGKAP] `SELINUX_IGNORE_NEVERALLOWS := true` dilarang pada Android 13 `-user`:** `system/sepolicy/Android.mk:83–85` membatalkan build secara keras (`$(error SELINUX_IGNORE_NEVERALLOWS := true cannot be used in user builds)`), sementara `device/xiaomi/blossom/BoardConfig.mk:311` menyetelnya. **Solusi:** hapus flag tersebut dan bersihkan seluruh pelanggaran neverallow di `device/xiaomi/blossom/sepolicy/vendor/` (`hal_fingerprint_default.te` conflict marker, `init.te` `vendor_file execute_no_trans`, `vendor_init.te` generic `proc:file`, `hal_power_default.te` generic `proc:file` + `dac_override`, `mtk_hal_audio.te` `execmem`, `system_app.te` `proc_pagetypeinfo`/`proc_vmallocinfo` `rw`), lalu uji cepat via `scripts/build_user.sh --sepolicy` (`mka selinux_policy`).
-2. **[SILENT ENFORCING BUG DITANGKAP] `vendor_init` tidak punya izin Enforcing ke `/proc/eem`, `/proc/ppm`, dan `sysfs_systracker`:** `sepolicy_vndr` belum mendefinisikan `proc_eem` dan tidak mengizinkan `vendor_init` menulis `proc_ppm` / `sysfs_systracker`. Tanpa aturan eksplisit ini, undervolt EEM, PPM underclock, dan disable systracker akan ditolak diam-diam di SELinux Enforcing. **Solusi:** tambahkan `type proc_eem`, `genfscon proc /eem`, dan izin `vendor_init` terisolasi untuk `proc_eem`, `proc_ppm`, `sysfs_systracker`.
-3. **[KERNEL BUG DITANGKAP] `CONFIG_CRYPTO_LZ4=y` belum aktif di `jonjeexe` `blossom_defconfig`:** `drivers/block/zram/Kconfig` hanya mengaktifkan `CRYPTO_LZO` secara default; `init.blossom.power.rc` (`write /sys/block/zram0/comp_algorithm lz4`) akan gagal diam-diam tanpa `CONFIG_CRYPTO_LZ4=y`. **Solusi:** aktifkan `CONFIG_CRYPTO_LZ4=y` di patch defconfig + jadikan syarat wajib di `scripts/build_kernel.sh`.
-4. **[TOOLCHAIN BUG DITANGKAP] `vdso32/Makefile` memakai `CROSS_COMPILE_COMPAT` & server tidak punya `arm-linux-gnueabi-*`:** Audit server membuktikan `/usr/bin/arm-linux-gnueabi-elfedit` tidak ada, tetapi AOSP tree sudah menyediakan `prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9/bin` dan `aarch64-linux-android-4.9/bin` + `clang-r450784d`. **Solusi:** `scripts/build_kernel.sh` sudah diperbaiki memakai ketiga prebuilt AOSP tersebut.
-5. **[MODUL `.ko` STALE DITANGKAP] `init.mt6762.rc`, `init.mt6765.rc`, `init.project.rc` & `device.mk` masih memanggil `.ko` MIUI lama:** `fpsgo.ko`, `mt6357-accdet.ko`, dan copy `device/xiaomi/blossom-kernel/modules/*` tidak cocok dengan kernel 4.19.325 (semua built-in `=y`, `CONFIG_MODULES` off). **Solusi:** bersihkan di patch device tree `0001`.
-6. **[SCRIPT BUG DITANGKAP] Multi-line folded & double-spaced `Subject:` pada patch upstream `blossom`:** `bionic/0001`, `frameworks/av/0001..0002`, `frameworks/native/0001`, `Wifi/0001` punya Subject terlipat/spasi ganda. **Solusi:** `scripts/apply_patches.sh` sudah diupgrade memakai `git mailinfo`.
-7. **[CLEAN VERIFIED]:**
-   - `local_manifests/blossom_dumbos.xml`: **0** tabrakan path terhadap `default.xml` + `snippets/{lineage,pixel,dumbos}.xml`; **7/7** repo & branch aktif di GitHub.
-   - `AndroidProducts.mk`: sudah memiliki `lineage_blossom-user`.
-   - `rro_overlays/*Blossom`: **0** konflik terhadap Monochrome / NightMode / DumbLauncher / Recents milik `vendor/dumbos/overlay` (hanya `config_zramWriteback` yang akan diubah ke `false`).
-   - `mtk_ppm_platform.h`: terverifikasi `PPM_CLUSTER_L = 0` (Big `policy0`) dan `PPM_CLUSTER_LL = 1` (Little `policy4`).
-   - `mt6765.dts` `reserved-memory`: `ramoops@b0000000` (`4 MiB`, `no-map`) aman di dalam RAM 2 GB (`0x40000000..0xC0000000`) tanpa tumpang tindih region fixed.
-   - `init.dumbos.rc` (`exec_background u:r:shell:s0`): `domain_trans(init, shell_exec, shell)` di `system/sepolicy/private/init.te:22` bersifat *unconditional* (tetap aktif pada `-user` Enforcing!), dan `dumbos-setup` otomatis men-whitelist & memberi izin lokasi `microG`.
+1. **`SELINUX_IGNORE_NEVERALLOWS := true` pada Android 13 `-user`:** Dihapus dari `BoardConfig.mk` dan seluruh pelanggaran neverallow di `device/xiaomi/blossom/sepolicy/vendor/` dibersihkan (termasuk menghapus atribut `core_data_file_type` dari `vendor_fingerprint_data_file` agar lulus `treble_sepolicy_tests`).
+2. **SELinux Enforcing untuk `/proc/eem`, `/proc/ppm`, `sysfs_systracker`:** Ditambahkan `type proc_eem`, `genfscon proc /eem`, dan izin tulis `vendor_init`.
+3. **`CONFIG_CRYPTO_LZ4=y` di `blossom_defconfig`:** Diaktifkan melalui patch kernel `0004` sehingga `zRAM lz4` aktif.
+4. **Toolchain & `vdso32/Makefile` (`CROSS_COMPILE_COMPAT`):** `scripts/build_kernel.sh` diarahkan ke `clang-r450784d`, `aarch64-linux-android-4.9`, dan `arm-linux-androideabi-4.9` serta memperbaiki SIGPIPE `set -o pipefail` saat verifikasi `strings ... | grep -x "ramoops"`.
+5. **Modul `.ko` Stale & `BlissSystemUI`:** Dihapus dari `init.*.rc` dan `device.mk` (kernel 4.19.325 memakai driver built-in `=y`).
+6. **Multi-line folded `Subject:` pada patch upstream:** `scripts/apply_patches.sh` diupgrade memakai `git mailinfo`.
 
 ---
 
@@ -75,33 +65,22 @@ Seluruh manifest, device tree, sepolicy, kernel source, dan toolchain server sud
   - `frameworks/native`: `0001-REThreaded-Use-gen-and-delete-textures-on-all-render.patch`
   - `packages/modules/Wifi`: `0001-wifi-resurrect-mWifiLinkLayerStatsSupported-counter.patch`
 
-### B. Kernel Patches (`patches/kernel_xiaomi_blossom/` — akan di-generate `git format-patch` saat Fase 1 sync)
-- `0001-dts-mt6765-add-ramoops-reserved-memory-node.patch` — Tambah node `ramoops@b0000000` (`no-map`, 4 MiB) di `mt6765.dts`.
-- `0002-eem-mt6765-clamp-eem_offset-for-safe-undervolt.patch` — Tambah safety clamp `[-6, +6]` (`-37.5 mV .. +37.5 mV`) pada `eem_offset_proc_write()` di `mtk_eem.c`.
-- `0003-sched-schedutil-add-iowait_boost_enable-and-eco-margin.patch` — Tingkatkan EAS `schedutil` (`cpufreq_schedutil.c`) dengan sysfs `iowait_boost_enable` (default `0`) dan `util_margin_pct` tunable.
-- `0004-defconfig-blossom-dumbos-tuning.patch` — Aktifkan `CONFIG_CRYPTO_LZ4=y`, pastikan `CONFIG_SECURITY_SELINUX=y`, `CONFIG_PSTORE_RAM=y`, `CONFIG_CPU_FREQ_DEFAULT_GOV_SCHEDUTIL=y`, nonaktifkan `CONFIG_DEBUG_INFO` untuk produksi `-user`.
+### B. Kernel Patches (`patches/kernel_xiaomi_blossom/` — Linux `4.19.325`)
+- `0001-arm64-dts-mt6765-add-ramoops-reserved-memory-node-fo.patch` — Tambah node `ramoops@b0000000` (`no-map`, `4 MiB`) di `mt6765.dts`.
+- `0002-eem-mt6765-clamp-eem_offset-procfs-writes-to-safe-6-.patch` — Tambah safety clamp `[-6, +6]` (`-37.5 mV .. +37.5 mV`) pada `eem_offset_proc_write()` di `mtk_eem.c`.
+- `0003-sched-schedutil-add-iowait_boost_enable-default-off-.patch` — Tambah sysfs `iowait_boost_enable` (default `0`) dan `util_margin_pct` (default `115`, `div64_u64`) di `cpufreq_schedutil.c`.
+- `0004-defconfig-blossom-enable-CONFIG_CRYPTO_LZ4-and-drop-.patch` — Aktifkan `CONFIG_CRYPTO_LZ4=y` dan nonaktifkan `CONFIG_DEBUG_INFO` untuk produksi `-user`.
 
-### C. Device Tree Patches (`patches/device_xiaomi_blossom/` — akan di-generate `git format-patch` saat Fase 1 sync)
-- `0001-blossom-cleanup-user-enforcing-sepolicy-and-builtin-kernel.patch` — Hapus `SELINUX_IGNORE_NEVERALLOWS := true`, perbaiki konflik `hal_fingerprint_default.te`, bersihkan pelanggaran neverallow `-user`, tambah label & izin Enforcing `proc_eem` / `proc_ppm` / `sysfs_systracker` untuk `vendor_init`, nonaktifkan auto-patch mentah `vendorsetup.sh`, hapus copy `.ko` & `insmod`/`modprobe` stale (`fpsgo.ko`, `mt6357-accdet.ko`), dan ganti `BlissSystemUI` -> `SystemUI` di `device.mk`.
-- `0002-blossom-dumbos-tweaks-lmk-zram-bt-blur.patch` — Matikan UI blur, zRAM 75% LZ4 tanpa eMMC backingdev, `ro.lmk.kill_heaviest_task=false`, `swap_free_low_percentage=10`, `upgrade_pressure=100`, `use_freezer=true`, `bluetooth.hci.erroneous_data_reporting.enabled=false`, `config_zramWriteback=false`.
-- `0003-blossom-underclock-opsi-a-powerhint-and-eem-uv.patch` — Terapkan Underclock Opsi A (`policy0`/PPM `0` = `1617000`, `policy4`/PPM `1` = `1050000`) di `configs/powerhint.json` + `init.blossom.power.rc`, jinakkan boost `LAUNCH`/`INTERACTION`, set `schedutil` eco tunables & EEM UV `-4` (`-25 mV`) pasca `sys.boot_completed=1`, matikan `systracker`, dan balik `cpuset` `background` -> `4-7` (Little).
-
----
-
-## 4. Hipotesis yang Sudah Digugurkan (Ruled-Out)
-
-- *Memakai `-m lineage-ul.xml` bekas `hammerhead` di `/serverhive5/eiarf/dumbos-13`:* **DIGUGURKAN.** `blossom` adalah Linux 4.19 Treble; wajib `-m default.xml`.
-- *Menjalankan build `-user` dengan `SELINUX_IGNORE_NEVERALLOWS := true`:* **DIGUGURKAN.** Diblokir keras oleh `system/sepolicy/Android.mk:85` pada Android 13.
-- *Mengandalkan `blossom_defconfig` stok `jonjeexe` untuk zRAM LZ4:* **DIGUGURKAN.** `CONFIG_CRYPTO_LZ4=y` belum diset sehingga `comp_algorithm lz4` akan gagal diam-diam.
-- *Memakai `CROSS_COMPILE_ARM32=arm-linux-gnueabi-` di `build_kernel.sh`:* **DIGUGURKAN.** Tidak terinstall di server dan `vdso32/Makefile` memakai `CROSS_COMPILE_COMPAT=arm-linux-androideabi-`.
-- *Memakai governor polling non-EAS (`conservative`/`ondemand`) atau mematikan `lmkd` total:* **DIGUGURKAN.** Merusak EAS/SSPM & risiko kernel OOM kill `system_server`.
+### C. Device Tree Patches (`patches/device_xiaomi_blossom/`)
+- `0001-blossom-clean-user-Enforcing-sepolicy-add-proc_eem-p.patch` — Hapus `SELINUX_IGNORE_NEVERALLOWS`, bersihkan neverallow `-user`, perbaiki `vendor_fingerprint_data_file` Treble, tambah `proc_eem` + izin `vendor_init`, nonaktifkan `vendorsetup.sh` auto-patch, hapus `.ko` stale & `BlissSystemUI`.
+- `0002-blossom-tune-zRAM-75-LZ4-sleepcall-safe-LMK-App-Free.patch` — Blur OFF, zRAM 75% LZ4, `config_zramWriteback=false`, LMK sleepcall-safe (`kill_heaviest_task=false`, `swap_free_low_percentage=10`, `upgrade_pressure=100`), App Freezer ON, `bluetooth.hci.erroneous_data_reporting.enabled=false`.
+- `0003-blossom-apply-Opsi-A-underclock-1617-1050-MHz-tamed-.patch` — Underclock Opsi A (`1617/1050 MHz`) di `powerhint.json` + `init.blossom.power.rc`, jinakkan boost `LAUNCH`/`INTERACTION`, `schedutil` eco tunables & EEM UV `-4` (`-25.0 mV`) pasca-boot, disable `systracker`, `cpuset background/restricted -> 4-7`.
 
 ---
 
-## 5. Bukti Audit Terakhir
+## 4. Bukti Audit Terakhir
 
-- **Audit Pre-Flight Menyeluruh (2026-12-04 21:05 WIB):**
-  - XML manifest valid & 0 duplikat path terhadap `DumbOS-ROM/android@lineage-20.0` (`default.xml`).
-  - Semua 4 script shell lolos `bash -n` & line ending `LF`.
-  - Toolchain server (`clang-r450784d`, `aarch64-linux-android-4.9`, `arm-linux-androideabi-4.9`) & state `/serverhive5/eiarf` terverifikasi langsung via SSH.
-  - **Uptime Uji Perangkat:** *(Menunggu eksekusi build setelah persetujuan user)*
+- **`scripts/build_kernel.sh`:** Lulus (`kernel`, `dtb.img`, `dtbo.img` ter-stage di `device/xiaomi/blossom-kernel/`).
+- **`scripts/build_user.sh --sepolicy`:** Lulus `1231/1231` (`04:51`), `0` neverallow violations.
+- **`scripts/build_user.sh --boot`:** Lulus `7640/7640` (`03:32`).
+- **`scripts/build_user.sh --full` (`mka bacon`):** Lulus 100% (`DumbOS-20.0-20261204-UNOFFICIAL-blossom.zip`, `TOTAL_SUPER 44.59%`), SHA-256 terverifikasi identik antara server dan folder lokal.

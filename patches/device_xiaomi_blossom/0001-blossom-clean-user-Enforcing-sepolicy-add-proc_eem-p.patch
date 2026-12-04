@@ -1,0 +1,217 @@
+From 8919d39ebdb3678f3ba49162440fb3115a6fbe53 Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 14:35:32 +0000
+Subject: [PATCH 1/3] blossom: clean -user Enforcing sepolicy, add proc_eem/ppm
+ rules & drop stale .ko loads
+
+---
+ BoardConfig.mk                             | 1 -
+ device.mk                                  | 5 ++---
+ rootdir/etc/init.mt6762.rc                 | 1 -
+ rootdir/etc/init.mt6765.rc                 | 1 -
+ rootdir/etc/init.project.rc                | 3 ---
+ sepolicy/vendor/file.te                    | 5 ++++-
+ sepolicy/vendor/genfs_contexts             | 3 +++
+ sepolicy/vendor/hal_fingerprint_default.te | 5 -----
+ sepolicy/vendor/hal_power_default.te       | 2 --
+ sepolicy/vendor/init.te                    | 1 -
+ sepolicy/vendor/rild.te                    | 3 ---
+ sepolicy/vendor/system_app.te              | 4 +---
+ sepolicy/vendor/vendor_init.te             | 6 +++++-
+ vendorsetup.sh                             | 5 +----
+ 14 files changed, 16 insertions(+), 29 deletions(-)
+
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 48dfbdd..5146eca 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -184,7 +184,6 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/framework_compatibi
+ BOARD_VNDK_VERSION := current
+ 
+ # SELinux
+-SELINUX_IGNORE_NEVERALLOWS := true
+ include device/mediatek/sepolicy_vndr/SEPolicy.mk
+ BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/private
+diff --git a/device.mk b/device.mk
+index 1d4534c..681fe9a 100644
+--- a/device.mk
++++ b/device.mk
+@@ -234,7 +234,7 @@ PRODUCT_PACKAGES += \
+ # Preopt critical applications
+ PRODUCT_DEXPREOPT_SPEED_APPS += \
+     Settings \
+-    BlissSystemUI
++    SystemUI
+ 
+ # Power
+ PRODUCT_PACKAGES += \
+@@ -319,8 +319,7 @@ PRODUCT_COPY_FILES += \
+ 
+ # Prebuilts - Kernel
+ PRODUCT_COPY_FILES += \
+-    $(LOCAL_PATH)-kernel/dtb.img:dtb.img \
+-    $(call find-copy-subdir-files,*,$(LOCAL_PATH)-kernel/modules,$(TARGET_COPY_OUT_VENDOR)/lib/modules)
++    $(LOCAL_PATH)-kernel/dtb.img:dtb.img
+ 
+ # Prebuilts - Touch screen (For recovery)
+ PRODUCT_COPY_FILES += \
+diff --git a/rootdir/etc/init.mt6762.rc b/rootdir/etc/init.mt6762.rc
+index 951a462..58d63b1 100644
+--- a/rootdir/etc/init.mt6762.rc
++++ b/rootdir/etc/init.mt6762.rc
+@@ -770,7 +770,6 @@ on init
+ 
+ # FPSGO FBT Game
+ on boot
+-    insmod /vendor/lib/modules/fpsgo.ko
+ 
+ # Fingerprint
+ service vendor.fps_hal /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+diff --git a/rootdir/etc/init.mt6765.rc b/rootdir/etc/init.mt6765.rc
+index 951a462..58d63b1 100644
+--- a/rootdir/etc/init.mt6765.rc
++++ b/rootdir/etc/init.mt6765.rc
+@@ -770,7 +770,6 @@ on init
+ 
+ # FPSGO FBT Game
+ on boot
+-    insmod /vendor/lib/modules/fpsgo.ko
+ 
+ # Fingerprint
+ service vendor.fps_hal /vendor/bin/hw/android.hardware.biometrics.fingerprint@2.1-service
+diff --git a/rootdir/etc/init.project.rc b/rootdir/etc/init.project.rc
+index a309b5d..a7adeb4 100644
+--- a/rootdir/etc/init.project.rc
++++ b/rootdir/etc/init.project.rc
+@@ -1,6 +1,3 @@
+-on early-init
+-    exec_background u:r:vendor_modprobe:s0 -- /vendor/bin/modprobe -a -d /vendor/lib/modules mt6357-accdet.ko
+-
+ on init
+     mkdir /mnt/media_rw/usbotg 0700 media_rw media_rw
+     mkdir /storage/usbotg 0700 root root
+diff --git a/sepolicy/vendor/file.te b/sepolicy/vendor/file.te
+index beddc43..1d5dc3d 100644
+--- a/sepolicy/vendor/file.te
++++ b/sepolicy/vendor/file.te
+@@ -6,7 +6,7 @@ type sysfs_fingerprint, fs_type, sysfs_type;
+ type vendor_firmware_file, vendor_file_type, file_type;
+ 
+ # Fingerprint
+-type vendor_fingerprint_data_file, core_data_file_type, data_file_type, file_type;
++type vendor_fingerprint_data_file, data_file_type, file_type;
+ 
+ # Camera
+ type persist_camera_data_file, data_file_type, file_type;
+@@ -28,3 +28,6 @@ type pps_socket, file_type;
+ 
+ # DT2W
+ type proc_tp, fs_type, proc_type;
++
++# MediaTek EEM (PTPOD voltage scaling)
++type proc_eem, fs_type, proc_type;
+diff --git a/sepolicy/vendor/genfs_contexts b/sepolicy/vendor/genfs_contexts
+index 2fbe686..f754458 100644
+--- a/sepolicy/vendor/genfs_contexts
++++ b/sepolicy/vendor/genfs_contexts
+@@ -25,3 +25,6 @@ genfscon sysfs /kernel/gpu/gpu_(min|max)_clock          u:object_r:sysfs_mtk_gpu
+ 
+ # DT2W
+ genfscon proc  /proc/tp_gesture                         u:object_r:proc_tp:s0
++
++# MediaTek EEM
++genfscon proc /eem u:object_r:proc_eem:s0
+diff --git a/sepolicy/vendor/hal_fingerprint_default.te b/sepolicy/vendor/hal_fingerprint_default.te
+index 3076efb..978825a 100644
+--- a/sepolicy/vendor/hal_fingerprint_default.te
++++ b/sepolicy/vendor/hal_fingerprint_default.te
+@@ -11,13 +11,8 @@ vndbinder_use(hal_fingerprint_default)
+ add_hwservice(hal_fingerprint_default, hal_fingerprint_hwservice)
+ add_service(hal_fingerprint_default, vendor_fingerprint_service)
+ 
+-<<<<<<< HEAD
+-rw_dir_file(hal_fingerprint_default, proc_ppm)
+-=======
+ allow hal_fingerprint_default proc_ppm:dir r_dir_perms;
+ allow hal_fingerprint_default proc_ppm:file rw_file_perms;
+ 
+- 
+ allow hal_fingerprint_default sysfs_fingerprint:file rw_file_perms;
+ allow hal_fingerprint_default sysfs_fingerprint:dir r_dir_perms;
+->>>>>>> 6abf9de (blossom: sepolicy: Allow fingerprint HAL to write fpc_interrupt nodes)
+diff --git a/sepolicy/vendor/hal_power_default.te b/sepolicy/vendor/hal_power_default.te
+index e026113..0663597 100644
+--- a/sepolicy/vendor/hal_power_default.te
++++ b/sepolicy/vendor/hal_power_default.te
+@@ -45,7 +45,5 @@ allow hal_power_default sysfs_fpsgo:dir r_dir_perms;
+ allow hal_power_default sysfs_fpsgo:file rw_file_perms;
+ allow hal_power_default proc_tp:dir search;
+ allow hal_power_default proc_tp:file rw_file_perms;
+-allow hal_power_default proc:file rw_file_perms;
+ allow hal_power_default sysfs_ged:dir r_dir_perms;
+ allow hal_power_default sysfs_ged:file rw_file_perms;
+-allow hal_power_default self:capability dac_override;
+diff --git a/sepolicy/vendor/init.te b/sepolicy/vendor/init.te
+index a20357a..d756a16 100644
+--- a/sepolicy/vendor/init.te
++++ b/sepolicy/vendor/init.te
+@@ -5,4 +5,3 @@ allow init proc_bus_input:file r_file_perms;
+ 
+ allow init vendor_sysfs_mmc_host:file w_file_perms;
+ 
+-allow init vendor_file:file { execute execute_no_trans };
+diff --git a/sepolicy/vendor/rild.te b/sepolicy/vendor/rild.te
+index 449e962..fe10ccf 100644
+--- a/sepolicy/vendor/rild.te
++++ b/sepolicy/vendor/rild.te
+@@ -1,6 +1,3 @@
+ allow rild gsi_metadata_file:dir search;
+ allow rild metadata_file:dir search;
+ allow rild nvram_device:blk_file rw_file_perms;
+-
+-allow rild metadata_file:dir search;
+-allow rild gsi_metadata_file:dir search;
+diff --git a/sepolicy/vendor/system_app.te b/sepolicy/vendor/system_app.te
+index 027e650..8ec87be 100644
+--- a/sepolicy/vendor/system_app.te
++++ b/sepolicy/vendor/system_app.te
+@@ -1,7 +1,5 @@
+-allow system_app proc_pagetypeinfo:file rw_file_perms;
+ allow system_app sysfs_zram:dir search;
+-allow system_app sysfs_zram:file rw_file_perms;
+-allow system_app proc_vmallocinfo:file rw_file_perms;
++allow system_app sysfs_zram:file r_file_perms;
+ 
+ # FM Radio
+ get_prop(system_app, vendor_mtk_wmt_prop)
+diff --git a/sepolicy/vendor/vendor_init.te b/sepolicy/vendor/vendor_init.te
+index e7bf31b..56884f3 100644
+--- a/sepolicy/vendor/vendor_init.te
++++ b/sepolicy/vendor/vendor_init.te
+@@ -6,7 +6,11 @@ allow vendor_init vendor_fingerprint_data_file:dir { create_dir_perms relabelto
+ allow vendor_init nfc_data_file:dir { r_dir_perms create_dir_perms };
+ 
+ allow vendor_init proc_vm_dirty:file w_file_perms;
+-allow vendor_init proc:file w_file_perms;
++allow vendor_init proc_eem:dir r_dir_perms;
++allow vendor_init proc_eem:file w_file_perms;
++allow vendor_init proc_ppm:dir r_dir_perms;
++allow vendor_init proc_ppm:file w_file_perms;
++allow vendor_init sysfs_systracker:file w_file_perms;
+ 
+ allow vendor_init mtk_radio_device:lnk_file unlink;
+ 
+diff --git a/vendorsetup.sh b/vendorsetup.sh
+index 90a11bd..97118ff 100644
+--- a/vendorsetup.sh
++++ b/vendorsetup.sh
+@@ -1,4 +1 @@
+-deviceDir=$(gettop)/device/xiaomi/blossom/
+-
+-# apply patches
+-${deviceDir}/applyPatches.sh ${deviceDir}/patches
++# Patches are applied idempotently via scripts/apply_patches.sh
+-- 
+2.43.0
+

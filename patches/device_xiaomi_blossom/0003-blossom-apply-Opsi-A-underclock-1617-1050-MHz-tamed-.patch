@@ -1,0 +1,268 @@
+From 76a91bd05320d286ae8cbdb4cc7457f870e1a261 Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 14:35:32 +0000
+Subject: [PATCH 3/3] blossom: apply Opsi A underclock (1617/1050 MHz), tamed
+ powerhint, eco schedutil & -25mV EEM UV
+
+---
+ configs/powerhint.json            | 76 +++++++++++++++----------------
+ rootdir/etc/init.blossom.power.rc | 34 +++++++++++---
+ 2 files changed, 66 insertions(+), 44 deletions(-)
+
+diff --git a/configs/powerhint.json b/configs/powerhint.json
+index 4d351c3..94bff68 100644
+--- a/configs/powerhint.json
++++ b/configs/powerhint.json
+@@ -21,7 +21,7 @@
+         "501000",
+         "400000"
+       ],
+-      "DefaultIndex": 0,
++      "DefaultIndex": 8,
+       "ResetOnInit": true
+     },
+     {
+@@ -68,7 +68,7 @@
+         "979000",
+         "900000"
+       ],
+-      "DefaultIndex": 0,
++      "DefaultIndex": 9,
+       "ResetOnInit": true
+     },
+     {
+@@ -313,13 +313,13 @@
+       "PowerHint": "SUSTAINED_PERFORMANCE",
+       "Node": "CPUBigClusterMaxFreq",
+       "Duration": 0,
+-      "Value": "2001000"
++      "Value": "1617000"
+     },
+     {
+       "PowerHint": "SUSTAINED_PERFORMANCE",
+       "Node": "CPULittleClusterMaxFreq",
+       "Duration": 0,
+-      "Value": "1500000"
++      "Value": "1050000"
+     },
+     {
+       "PowerHint": "SUSTAINED_PERFORMANCE",
+@@ -330,115 +330,115 @@
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "CPULittleClusterMinFreq",
+-      "Duration": 1000,
+-      "Value": "1208000"
++      "Duration": 400,
++      "Value": "846000"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "CPUBigClusterMinFreq",
+-      "Duration": 1000,
+-      "Value": "1351000"
++      "Duration": 400,
++      "Value": "1085000"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "CPULittleClusterMaxFreq",
+-      "Duration": 1000,
+-      "Value": "1367000"
++      "Duration": 400,
++      "Value": "1050000"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "CPUBigClusterMaxFreq",
+-      "Duration": 1000,
+-      "Value": "2001000"
++      "Duration": 400,
++      "Value": "1617000"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "TASchedtuneBoost",
+-      "Duration": 1000,
+-      "Value": "40"
++      "Duration": 400,
++      "Value": "10"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "DRAMOppMin",
+-      "Duration": 1000,
++      "Duration": 400,
+       "Value": "0"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "FBTBHROPP",
+-      "Duration": 1000,
++      "Duration": 400,
+       "Value": "15"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "UclampMin",
+-      "Duration": 1000,
+-      "Value": "50"
++      "Duration": 400,
++      "Value": "25"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "FGUclampMin",
+-      "Duration": 1000,
+-      "Value": "50"
++      "Duration": 400,
++      "Value": "25"
+     },
+     {
+       "PowerHint": "INTERACTION",
+       "Node": "TAUclampMin",
+-      "Duration": 1000,
+-      "Value": "50"
++      "Duration": 400,
++      "Value": "25"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "FBTBoostTA",
+-      "Duration": 3000,
++      "Duration": 1200,
+       "Value": "1"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "CPUBigClusterMaxFreq",
+-      "Duration": 3000,
+-      "Value": "2001000"
++      "Duration": 1200,
++      "Value": "1617000"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "CPUBigClusterMinFreq",
+-      "Duration": 3000,
+-      "Value": "2001000"
++      "Duration": 1200,
++      "Value": "1484000"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "CPULittleClusterMaxFreq",
+-      "Duration": 3000,
+-      "Value": "1500000"
++      "Duration": 1200,
++      "Value": "1050000"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "CPULittleClusterMinFreq",
+-      "Duration": 3000,
+-      "Value": "1500000"
++      "Duration": 1200,
++      "Value": "948000"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "TAUclampMin",
+-      "Duration": 3000,
+-      "Value": "100"
++      "Duration": 1200,
++      "Value": "50"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "UclampMin",
+-      "Duration": 3000,
+-      "Value": "100"
++      "Duration": 1200,
++      "Value": "50"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "GPUBlockBoost",
+-      "Duration": 3000,
+-      "Value": "101"
++      "Duration": 1200,
++      "Value": "0"
+     },
+     {
+       "PowerHint": "LAUNCH",
+       "Node": "DRAMOppMin",
+-      "Duration": 3000,
++      "Duration": 1200,
+       "Value": "1"
+     },
+     {
+diff --git a/rootdir/etc/init.blossom.power.rc b/rootdir/etc/init.blossom.power.rc
+index 2376b1b..dca3f06 100644
+--- a/rootdir/etc/init.blossom.power.rc
++++ b/rootdir/etc/init.blossom.power.rc
+@@ -3,8 +3,10 @@ on early-init
+     write /proc/perfmgr/boost_ctrl/cpu_ctrl/boot_freq "0 0 0 0"
+     write /sys/devices/platform/10012000.dvfsrc/helio-dvfsrc/dvfsrc_req_ddr_opp 0
+ 
+-    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 500
+-    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 20000
++    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2500
++    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 12000
++    write /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 0
++    write /sys/devices/system/cpu/cpufreq/schedutil/util_margin_pct 115
+ 
+ on init
+     # increase sysctl_rmem_max and sysctl_wmem_max values to 2M
+@@ -14,10 +16,10 @@ on init
+     # update cpus for cpuset cgroup
+     write /dev/cpuset/foreground/cpus 0-7
+     write /dev/cpuset/foreground/boost/cpus 0-7
+-    write /dev/cpuset/background/cpus 0-3
++    write /dev/cpuset/background/cpus 4-7
+     write /dev/cpuset/system-background/cpus 4-7
+     write /dev/cpuset/top-app/cpus 0-7
+-    write /dev/cpuset/restricted/cpus 2-7
++    write /dev/cpuset/restricted/cpus 4-7
+ 
+     # boot time fs tune
+     write /sys/block/mmcblk0/queue/iostats 0
+@@ -39,9 +41,9 @@ on post-fs
+ on post-fs-data
+     write /sys/block/zram0/comp_algorithm lz4
+     write /proc/sys/vm/page-cluster 0
+-    write /proc/sys/vm/swappiness 60
++    write /proc/sys/vm/swappiness 100
+     write /sys/kernel/mm/swap/vma_ra_enabled false
+-    write /proc/sys/vm/vfs_cache_pressure 130
++    write /proc/sys/vm/vfs_cache_pressure 100
+     write /proc/sys/vm/dirty_writeback_centisecs 300
+ 
+ on property:sys.boot_completed=1
+@@ -83,3 +85,23 @@ on property:sys.boot_completed=1
+ 
+     # enable zram
+     swapon_all /vendor/etc/fstab.mt6765
++
++    # DumbOS Opsi A Underclock: Big (policy0, PPM 0) <= 1617 MHz, Little (policy4, PPM 1) <= 1050 MHz
++    write /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 1617000
++    write /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq 1050000
++    write /proc/ppm/policy/userlimit_max_cpu_freq "0 1617000"
++    write /proc/ppm/policy/userlimit_max_cpu_freq "1 1050000"
++
++    # Re-assert eco EAS schedutil governor tunables
++    write /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us 2500
++    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 12000
++    write /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable 0
++    write /sys/devices/system/cpu/cpufreq/schedutil/util_margin_pct 115
++
++    # Safe post-boot MediaTek EEM undervolt: -4 steps (-25.0 mV), clamped >= 600 mV VMIN
++    write /proc/eem/EEM_DET_L/eem_offset -4
++    write /proc/eem/EEM_DET_2L/eem_offset -4
++
++    # Disable MediaTek systracker & cap perf CPU overhead
++    write /sys/bus/platform/drivers/systracker/tracker_run 0
++    write /proc/sys/kernel/perf_cpu_time_max_percent 10
+-- 
+2.43.0
+

@@ -109,7 +109,7 @@ test -f "$IMAGE_GZ"
 test -f "$DTB_MT6765"
 
 # Verify ramoops reserved-memory node is embedded in compiled DTB
-if ! strings "$DTB_MT6765" | grep -qx "ramoops"; then
+if ! strings "$DTB_MT6765" | grep -x "ramoops" >/dev/null; then
     echo "[ERROR] Compiled mt6765.dtb is missing ramoops node!"
     exit 1
 fi

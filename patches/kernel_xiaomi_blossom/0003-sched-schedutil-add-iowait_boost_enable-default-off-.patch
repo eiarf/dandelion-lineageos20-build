@@ -1,0 +1,125 @@
+From ca8a5733f9ae9d1e69f9495d2aa97c8d1386335d Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 14:31:23 +0000
+Subject: [PATCH 3/4] sched/schedutil: add iowait_boost_enable (default off)
+ and util_margin_pct tunables
+
+---
+ kernel/sched/cpufreq_schedutil.c | 64 +++++++++++++++++++++++++++++++-
+ 1 file changed, 62 insertions(+), 2 deletions(-)
+
+diff --git a/kernel/sched/cpufreq_schedutil.c b/kernel/sched/cpufreq_schedutil.c
+index 3215ba8fa..1702ec843 100644
+--- a/kernel/sched/cpufreq_schedutil.c
++++ b/kernel/sched/cpufreq_schedutil.c
+@@ -24,6 +24,8 @@ struct sugov_tunables {
+ 	struct gov_attr_set	attr_set;
+ 	unsigned int		up_rate_limit_us;
+ 	unsigned int		down_rate_limit_us;
++	bool			iowait_boost_enable;
++	unsigned int		util_margin_pct;
+ };
+ 
+ struct sugov_policy {
+@@ -215,11 +217,16 @@ static unsigned int get_next_freq(struct sugov_policy *sg_policy,
+ 	unsigned int freq = arch_scale_freq_invariant() ?
+ 				policy->cpuinfo.max_freq : policy->cur;
+ 
++	if (likely(sg_policy->tunables && max > 0)) {
++		u64 scaled = (u64)freq * (u64)util * (u64)sg_policy->tunables->util_margin_pct;
++		freq = (unsigned int)div64_u64(scaled, (u64)max * 100ULL);
++	} else {
+ #ifdef CONFIG_MTK_SCHED_EXTENSION
+-	freq = map_util_freq_with_margin(util, freq, max);
++		freq = map_util_freq_with_margin(util, freq, max);
+ #else
+-	freq = map_util_freq(util, freq, max);
++		freq = map_util_freq(util, freq, max);
+ #endif
++	}
+ 
+ #ifdef CONFIG_MTK_TINYSYS_SSPM_SUPPORT
+ 	freq = clamp_val(freq, policy->min, policy->max);
+@@ -413,6 +420,13 @@ static void sugov_iowait_boost(struct sugov_cpu *sg_cpu, u64 time,
+ {
+ 	bool set_iowait_boost = flags & SCHED_CPUFREQ_IOWAIT;
+ 
++	if (!sg_cpu->sg_policy || !sg_cpu->sg_policy->tunables ||
++	    !sg_cpu->sg_policy->tunables->iowait_boost_enable) {
++		sg_cpu->iowait_boost = 0;
++		sg_cpu->iowait_boost_pending = false;
++		return;
++	}
++
+ 	/* Reset boost if the CPU appears to have been idle enough */
+ 	if (sg_cpu->iowait_boost &&
+ 	    sugov_iowait_reset(sg_cpu, time, set_iowait_boost))
+@@ -765,12 +779,56 @@ static ssize_t down_rate_limit_us_store(struct gov_attr_set *attr_set,
+ 	return count;
+ }
+ 
++static ssize_t iowait_boost_enable_show(struct gov_attr_set *attr_set, char *buf)
++{
++	struct sugov_tunables *tunables = to_sugov_tunables(attr_set);
++
++	return sprintf(buf, "%u\n", tunables->iowait_boost_enable ? 1 : 0);
++}
++
++static ssize_t iowait_boost_enable_store(struct gov_attr_set *attr_set,
++					 const char *buf, size_t count)
++{
++	struct sugov_tunables *tunables = to_sugov_tunables(attr_set);
++	bool enable;
++
++	if (kstrtobool(buf, &enable))
++		return -EINVAL;
++
++	tunables->iowait_boost_enable = enable;
++	return count;
++}
++
++static ssize_t util_margin_pct_show(struct gov_attr_set *attr_set, char *buf)
++{
++	struct sugov_tunables *tunables = to_sugov_tunables(attr_set);
++
++	return sprintf(buf, "%u\n", tunables->util_margin_pct);
++}
++
++static ssize_t util_margin_pct_store(struct gov_attr_set *attr_set,
++				     const char *buf, size_t count)
++{
++	struct sugov_tunables *tunables = to_sugov_tunables(attr_set);
++	unsigned int pct;
++
++	if (kstrtouint(buf, 10, &pct))
++		return -EINVAL;
++
++	tunables->util_margin_pct = clamp(pct, 100U, 140U);
++	return count;
++}
++
+ static struct governor_attr up_rate_limit_us = __ATTR_RW(up_rate_limit_us);
+ static struct governor_attr down_rate_limit_us = __ATTR_RW(down_rate_limit_us);
++static struct governor_attr iowait_boost_enable = __ATTR_RW(iowait_boost_enable);
++static struct governor_attr util_margin_pct = __ATTR_RW(util_margin_pct);
+ 
+ static struct attribute *sugov_attributes[] = {
+ 	&up_rate_limit_us.attr,
+ 	&down_rate_limit_us.attr,
++	&iowait_boost_enable.attr,
++	&util_margin_pct.attr,
+ 	NULL
+ };
+ 
+@@ -934,6 +992,8 @@ static int sugov_init(struct cpufreq_policy *policy)
+ 
+ 	tunables->up_rate_limit_us = cpufreq_policy_transition_delay_us(policy);
+ 	tunables->down_rate_limit_us = cpufreq_policy_transition_delay_us(policy);
++	tunables->iowait_boost_enable = false;
++	tunables->util_margin_pct = 115;
+ 
+ 	policy->governor_data = sg_policy;
+ 	sg_policy->tunables = tunables;
+-- 
+2.43.0
+

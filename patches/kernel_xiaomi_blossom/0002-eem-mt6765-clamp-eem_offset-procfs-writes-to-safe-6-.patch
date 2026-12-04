@@ -1,0 +1,29 @@
+From dbddeca324c825a326191f06e4a3bbb492961d0a Mon Sep 17 00:00:00 2001
+From: Angger <eiarf@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 14:31:22 +0000
+Subject: [PATCH 2/4] eem: mt6765: clamp eem_offset procfs writes to safe [-6,
+ 6] step range
+
+---
+ drivers/misc/mediatek/base/power/eem_v2/mt6765/mtk_eem.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/drivers/misc/mediatek/base/power/eem_v2/mt6765/mtk_eem.c b/drivers/misc/mediatek/base/power/eem_v2/mt6765/mtk_eem.c
+index b7d8a7596..8967334ab 100644
+--- a/drivers/misc/mediatek/base/power/eem_v2/mt6765/mtk_eem.c
++++ b/drivers/misc/mediatek/base/power/eem_v2/mt6765/mtk_eem.c
+@@ -3246,6 +3246,11 @@ static ssize_t eem_offset_proc_write(struct file *file,
+ 	buf[count] = '\0';
+ 
+ 	if (!kstrtoint(buf, 10, &offset)) {
++		if (offset < -6 || offset > 6) {
++			eem_debug("clamping eem_offset %d to safe range [-6, 6]\n",
++				offset);
++			offset = clamp(offset, -6, 6);
++		}
+ 		ret = 0;
+ 		det->volt_offset = offset;
+ 		mt_ptp_lock(&flags);
+-- 
+2.43.0
+
